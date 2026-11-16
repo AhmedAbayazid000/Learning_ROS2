@@ -42,6 +42,9 @@ ament_target_dependencies(reset_counter rclcpp example_interfaces)
 add_executable(hardware_status_publisher src/hardware_status_publisher.cpp)
 ament_target_dependencies(hardware_status_publisher rclcpp my_robot_interfaces)
 
+add_executable(compute_rectangle_area_service src/compute_rectangle_area_service.cpp)
+ament_target_dependencies(compute_rectangle_area_service rclcpp my_robot_interfaces)
+
 install( TARGETS 
   cpp_node
   robot_news_station
@@ -53,6 +56,7 @@ install( TARGETS
   add_two_ints_client
   reset_counter
   hardware_status_publisher
+  compute_rectangle_area_service
   DESTINATION lib/${PROJECT_NAME}
 )
 
