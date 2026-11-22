@@ -4,6 +4,7 @@
 
 
 using namespace std::placeholders;
+using namespace std::chrono_literals;
 
 class LedPanelNode : public rclcpp::Node {
 public:
@@ -12,18 +13,21 @@ LedPanelNode() : Node ("set_led_server")
 {
    server_= this->create_service<my_robot_interfaces::srv::SetLed>(
     //Service name 
-    "Set_Led", 
+    "set_led", 
     std::bind(&LedPanelNode::callbackledpanel, this,_1, _2));
     RCLCPP_INFO(this->get_logger(), "Service set LED has started.");
+    timer_=this->create_wall_timer(5s, std::bind(&LedPanelNode::callbackledpanelstate, this));
     publisher_= this->create_publisher<my_robot_interfaces::msg::LedPanelState>("led_panel_state", 10);
+    RCLCPP_INFO(this->get_logger(), "Publisher led_panel_state has started.");
 }
 private:
 
     void callbackledpanelstate()
     {
         auto msg = my_robot_interfaces::msg::LedPanelState();
-        msg.led_state[led_num] = true;
-        RCLCPP_INFO(this->get_logger(), "LED States: %d %d %d", (int)msg.led_state[0], (int)msg.led_state[1], (int)msg.led_state[2]);
+        msg.led_state[0] = led_panel[0];
+        msg.led_state[1] = led_panel[1];
+        msg.led_state[2] = led_panel[2];
         publisher_->publish(msg);
     }
     
@@ -32,15 +36,14 @@ private:
                             const my_robot_interfaces::srv::SetLed::Response::SharedPtr response)
     {
         // Implementation for setting LED state
-        request->led_number = 2;
-        led_num = request->led_number;
-        request->state=true;
-        response -> success = true;
+        led_panel[request->led_number] = request->state;
+        response->success = true;
     }
     
-    int led_num; 
+    int led_panel[3]= {false,false,false};
     rclcpp::Service<my_robot_interfaces::srv::SetLed>::SharedPtr server_;
     rclcpp::Publisher<my_robot_interfaces::msg::LedPanelState>::SharedPtr publisher_;
+    rclcpp::TimerBase::SharedPtr timer_;
 };
 
 
