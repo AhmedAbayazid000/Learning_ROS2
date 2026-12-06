@@ -11,6 +11,8 @@ public:
 //Constructor
 LedPanelNode() : Node ("set_led_server")
 {
+    this->declare_parameter("led_panel", std::vector<int64_t>({0, 0, 0}));
+    led_panel = this->get_parameter("led_panel").as_integer_array();
    server_= this->create_service<my_robot_interfaces::srv::SetLed>(
     //Service name 
     "set_led", 
@@ -37,10 +39,15 @@ private:
     {
         // Implementation for setting LED state
         led_panel[request->led_number] = request->state;
-        response->success = true;
+        if (request->state != 1) {
+            response->success = false;
+        }
+        else {
+            response->success = true;
+        }
     }
     
-    int led_panel[3]= {false,false,false};
+    std::vector<int64_t> led_panel;
     rclcpp::Service<my_robot_interfaces::srv::SetLed>::SharedPtr server_;
     rclcpp::Publisher<my_robot_interfaces::msg::LedPanelState>::SharedPtr publisher_;
     rclcpp::TimerBase::SharedPtr timer_;
